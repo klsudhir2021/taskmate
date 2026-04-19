@@ -45,7 +45,7 @@ abstract class AiService {
 class GroqService implements AiService {
   @override
   Future<String> chat(String userMessage, {String? systemPrompt}) async {
-    if (AppConfig.groqApiKey.isEmpty) {
+    if (AppConfig.runtimeGroqApiKey.isEmpty) {
       return _missingKeyMessage('Groq');
     }
 
@@ -58,7 +58,7 @@ class GroqService implements AiService {
       Uri.parse('${AppConfig.groqBaseUrl}/chat/completions'),
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': 'Bearer ${AppConfig.groqApiKey}',
+        'Authorization': 'Bearer ${AppConfig.runtimeGroqApiKey}',
       },
       body: jsonEncode({
         'model': AppConfig.groqModel,

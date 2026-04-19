@@ -8,8 +8,29 @@ import '../providers/settings_provider.dart';
 import '../services/purchase_service.dart';
 import 'paywall_screen.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  late TextEditingController _keyController;
+  bool _obscure = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final settings = context.read<SettingsProvider>();
+    _keyController = TextEditingController(text: settings.groqApiKey);
+  }
+
+  @override
+  void dispose() {
+    _keyController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,30 +148,45 @@ class SettingsScreen extends StatelessWidget {
           ),
 
           _section('AI Provider'),
-          ListTile(
-            leading: const Icon(Icons.bolt),
-            title: const Text('Current provider'),
-            subtitle: Text(AppConfig.aiProvider.toUpperCase()),
-            trailing: const Icon(Icons.info_outline),
-            onTap: () => showDialog(
-              context: context,
-              builder: (_) => AlertDialog(
-                title: const Text('Switching AI providers'),
-                content: const Text(
-                  'TaskMate ships with two providers:\n\n'
-                  '• Groq — free, fast, good for development.\n'
-                  '• Anthropic Claude — higher quality, billed.\n\n'
-                  'Edit lib/config/app_config.dart and set aiProvider to '
-                  '"anthropic" once you have an API key. The rest of the '
-                  'app needs no changes.',
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Got it'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _keyController,
+                  obscureText: _obscure,
+                  decoration: InputDecoration(
+                    labelText: 'Groq API Key',
+                    hintText: 'gsk_...',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
+                          onPressed: () => setState(() => _obscure = !_obscure),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.check_circle_outline),
+                          tooltip: 'Save',
+                          onPressed: () {
+                            settings.setGroqApiKey(_keyController.text.trim());
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('API key saved')),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Get a free key at console.groq.com',
+                  style: const TextStyle(fontSize: 12, color: AppColors.subtleLight),
+                ),
+              ],
             ),
           ),
 

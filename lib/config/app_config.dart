@@ -15,8 +15,12 @@ class AppConfig {
   // Pass at build time:  flutter run --dart-define=GROQ_API_KEY=gsk_xxx
   static const String groqApiKey = String.fromEnvironment(
     'GROQ_API_KEY',
-    defaultValue: '', // paste your key here for local testing only
+    defaultValue: '',
   );
+
+  // Runtime override — set by SettingsProvider from SharedPreferences.
+  // Takes precedence over the compile-time groqApiKey.
+  static String runtimeGroqApiKey = groqApiKey;
   static const String groqBaseUrl = 'https://api.groq.com/openai/v1';
   static const String groqModel = 'llama-3.3-70b-versatile';
 
